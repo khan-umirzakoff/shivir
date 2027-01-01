@@ -849,7 +849,11 @@ impl Model {
                 theme,
                 locale,
                 hotkey,
+                onboarded,
             } => {
+                if let Some(onboarded) = onboarded {
+                    self.onboarded = onboarded;
+                }
                 if let Some(theme) = theme {
                     self.theme = theme;
                 }
@@ -1654,6 +1658,27 @@ mod tests {
     }
 
     #[test]
+    fn finishing_onboarding_allows_dragging_without_a_restart() {
+        let (mut m, t0) = model();
+        m.onboarded = false;
+        let c = pill_center(&m);
+        let drag = |m: &mut Model| {
+            m.pointer_at(t0, Some(c), true);
+            m.mouse_down(t0, c);
+            m.mouse_move(t0, (c.0 + 10.0, c.1));
+            m.drag
+        };
+        assert_eq!(drag(&mut m), DragPhase::Idle);
+        m.mouse_up(t0, None);
+        // As the app sends it.
+        m.handle(
+            t0,
+            serde_json::from_str(r#"{"t":"settings","onboarded":true}"#).unwrap(),
+        );
+        assert_eq!(drag(&mut m), DragPhase::Dragging);
+    }
+
+    #[test]
     fn drag_grows_snaps_and_docks() {
         let (mut m, t0) = model();
         let c = pill_center(&m);
@@ -1849,6 +1874,7 @@ mod tests {
                 theme: None,
                 locale: None,
                 hotkey: None,
+                onboarded: None,
             },
         );
         assert!(m.take_effects().contains(&Effect::Show(false)));

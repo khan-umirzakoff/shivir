@@ -109,6 +109,9 @@ pub enum In {
         locale: Option<String>,
         #[serde(default)]
         hotkey: Option<String>,
+        /// Sent when the user finishes onboarding, which allows dragging.
+        #[serde(default)]
+        onboarded: Option<bool>,
     },
     MoveHint,
     Hide,
