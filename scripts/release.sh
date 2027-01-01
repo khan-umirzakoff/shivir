@@ -15,7 +15,7 @@ macos=src-tauri/target/release/bundle/macos
 case "${1:-}" in
 build)
   [ "$(jq -r .version package.json)" = "$version" ] || { echo "package.json and tauri.conf.json versions differ" >&2; exit 1; }
-  key=${SHIVIR_UPDATER_KEY:-../.secrets/shivir-updater.key}
+  key=${SHIVIR_UPDATER_KEY:-$HOME/.config/khan-agent-profiles/shivir-updater.secret}
   TAURI_SIGNING_PRIVATE_KEY=$(cat "$key")
   export TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD=
   rm -rf "$out" "$macos/Shivir.app.tar.gz" "$macos/Shivir.app.tar.gz.sig"
