@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "乌兹别克语字母",
+        "description": "乌兹别克语转录所用的字母。适用于所有模型。",
+        "options": {
+          "official": "现行",
+          "new": "新版"
+        }
+      }
     },
     "models": {
       "title": "模型",

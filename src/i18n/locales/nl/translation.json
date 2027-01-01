@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Oezbeeks alfabet",
+        "description": "De letters waarin Oezbeekse transcripties worden geschreven. Werkt met alle modellen.",
+        "options": {
+          "official": "Officieel",
+          "new": "Nieuw"
+        }
+      }
     },
     "models": {
       "title": "Modellen",

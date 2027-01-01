@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Alfabet uzbecki",
+        "description": "Litery, którymi zapisywane są transkrypcje uzbeckie. Działa ze wszystkimi modelami.",
+        "options": {
+          "official": "Oficjalny",
+          "new": "Nowy"
+        }
+      }
     },
     "models": {
       "title": "Modele",

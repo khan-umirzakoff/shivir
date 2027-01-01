@@ -32,7 +32,8 @@ pub struct ModelProfile {
     /// before every transcription (`references/kotib/src/audio_util.swift:54-63`,
     /// called at `src/ilova.swift:379`): quiet or distant speech gets through.
     pub normalize_peak: bool,
-    pub whisper: WhisperRunOptions,
+    /// `None`: not a Whisper model.
+    pub whisper: Option<WhisperRunOptions>,
 }
 
 /// Kotib's peak normalisation: gain `min(0.95 / peak, 40)`; a take whose peak
@@ -54,12 +55,23 @@ const UZBEK_VARIANTS: &[&str] = &[
 ];
 
 pub fn for_variant(variant: &str) -> Option<ModelProfile> {
+    if variant == crate::engine_supervisor::tiny::VARIANT {
+        // TinyASR needs none of Whisper's help but the levelling: at x0.03
+        // volume its WER rose from 11.2 to 17.8 %, and levelled it was 11.2.
+        return Some(ModelProfile {
+            language: "uz",
+            timestamps: TimestampKind::None,
+            lead_in_ms: 0,
+            normalize_peak: true,
+            whisper: None,
+        });
+    }
     UZBEK_VARIANTS.contains(&variant).then(|| ModelProfile {
         language: "uz",
         timestamps: TimestampKind::None,
         lead_in_ms: 1000,
         normalize_peak: true,
-        whisper: WhisperRunOptions {
+        whisper: Some(WhisperRunOptions {
             temperature: Some(0.0),
             // No temperature fallback: without Kotib's beam search it samples
             // junk onto short takes (a 2 s "performance" came back as "fre
@@ -68,13 +80,13 @@ pub fn for_variant(variant: &str) -> Option<ModelProfile> {
             logprob_thold: Some(-1.0),
             no_speech_thold: Some(0.25),
             ..Default::default()
-        },
+        }),
     })
 }
 
 impl ModelProfile {
-    pub fn run_extension(&self) -> RunExtension {
-        RunExtension::Whisper(self.whisper.clone())
+    pub fn run_extension(&self) -> Option<RunExtension> {
+        self.whisper.clone().map(RunExtension::Whisper)
     }
 }
 
@@ -86,8 +98,9 @@ mod tests {
     fn uzbek_fine_tunes_force_uzbek_and_kotib_thresholds() {
         let p = for_variant("kotib-uzbek-stt-v1").expect("profile");
         assert_eq!(p.language, "uz");
-        assert_eq!(p.whisper.temperature_inc, Some(0.0));
-        assert_eq!(p.whisper.no_speech_thold, Some(0.25));
+        let whisper = p.whisper.as_ref().expect("whisper options");
+        assert_eq!(whisper.temperature_inc, Some(0.0));
+        assert_eq!(whisper.no_speech_thold, Some(0.25));
         assert!(matches!(p.timestamps, TimestampKind::None));
         assert!(p.normalize_peak);
         assert!(for_variant("whisper-medium").is_none());
@@ -126,21 +139,18 @@ mod tests {
             }
         };
         let profile = for_variant("kotib-uzbek-stt-v1").unwrap();
+        let whisper = profile.whisper.unwrap();
         let plain = WhisperRunOptions::default();
         let with_fallback = WhisperRunOptions {
             temperature_inc: Some(0.2),
-            ..profile.whisper.clone()
+            ..whisper.clone()
         };
         let variants: Vec<(&str, TimestampKind, WhisperRunOptions)> = vec![
-            (
-                "profile (app now)",
-                TimestampKind::None,
-                profile.whisper.clone(),
-            ),
+            ("profile (app now)", TimestampKind::None, whisper.clone()),
             (
                 "profile, timestamps on",
                 TimestampKind::Auto,
-                profile.whisper.clone(),
+                whisper.clone(),
             ),
             (
                 "profile + Kotib fallback 0.2",
@@ -251,7 +261,7 @@ mod tests {
             let options = transcribe_cpp::RunOptions {
                 language: Some(profile.language.to_string()),
                 timestamps: profile.timestamps,
-                family: Some(profile.run_extension()),
+                family: profile.run_extension(),
                 ..Default::default()
             };
             let mut session = model.session().unwrap();

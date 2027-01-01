@@ -32,6 +32,7 @@
     }
   },
   "chinese_script": "as_transcribed",
+  "uzbek_alphabet": "official",
   "clamshell_microphone": null,
   "clipboard_handling": "dont_modify",
   "custom_filler_words": null,

@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Bảng chữ cái Uzbek",
+        "description": "Các chữ cái dùng để viết bản chép lời tiếng Uzbek. Hoạt động với mọi mô hình.",
+        "options": {
+          "official": "Chính thức",
+          "new": "Mới"
+        }
+      }
     },
     "models": {
       "title": "Mô hình",

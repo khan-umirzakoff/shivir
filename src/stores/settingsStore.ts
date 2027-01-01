@@ -6,6 +6,7 @@ import type {
   AudioDevice,
   PostProcessApiFormat,
   ChineseScript,
+  UzbekAlphabet,
   TranscribeAcceleratorSetting,
   ShortcutActivation,
   VadBackend,
@@ -203,6 +204,8 @@ const settingUpdaters: {
     commands.changeFillerWordRemovalEnabledSetting(value as boolean),
   chinese_script: (value) =>
     commands.changeChineseScriptSetting(value as ChineseScript),
+  uzbek_alphabet: (value) =>
+    commands.changeUzbekAlphabetSetting(value as UzbekAlphabet),
   show_tray_icon: (value) =>
     commands.changeShowTrayIconSetting(value as boolean),
   transcribe_accelerator: (value) =>

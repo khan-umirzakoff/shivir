@@ -1,6 +1,34 @@
 {
-  "note": "Shivir's own models, merged after Handy's catalog.json by src-tauri/src/catalog/mod.rs and src/lib/models/catalog.ts. tools/models/upload_uzbek_models.sh uploaded the GGUFs to Hugging Face and pinned each repository and revision here; a model marked `unpublished` would be listed only while its file is in the app's models folder. The uz error is our own WER on the first 100 FLEURS uz_uz dev clips (tools/models/eval_fleurs_uz.py, 2026-11-07: greedy, uz forced, no timestamps, as the app's profile runs them; research/uzbek-models.md), not FLEURS test like Handy's. Performance copies whisper-medium: the same network at the same quant.",
+  "note": "Shivir's own models, merged after Handy's catalog.json by src-tauri/src/catalog/mod.rs and src/lib/models/catalog.ts. tools/models/upload_uzbek_models.sh uploaded the GGUFs to Hugging Face and pinned each repository and revision here; a model marked `unpublished` would be listed only while its file is in the app's models folder. The uz error is our own WER on the first 100 FLEURS uz_uz dev clips (tools/models/eval_fleurs_uz.py, 2026-11-07: greedy, uz forced, no timestamps, as the app's profile runs them; research/uzbek-models.md), not FLEURS test like Handy's. Performance copies whisper-medium: the same network at the same quant. TinyASR is Telegram's own upload, run by the worker's second engine; its error is from the same 100 clips (2027-01-01) and its performance is whisper-medium's times 3.6, the speed ratio we measured on an M5, on the CPU in both tiers.",
   "models": [
+    {
+      "id": "tinyasr-uzbek",
+      "name": "TinyASR",
+      "description": "Small and fast, by Telegram and Kotib; writes punctuation, capitals and digits",
+      "repository": "TelegramMessenger/TinyASR",
+      "revision": "688bb321efd4609a4ff1378647faba0a6ce4e48e",
+      "previousRevisions": [],
+      "license": "apache-2.0",
+      "family": "tinyasr",
+      "parameters": "60M",
+      "languages": ["uz"],
+      "capabilities": {
+        "streaming": false,
+        "translate": false,
+        "languageDetection": false,
+        "timestamps": false
+      },
+      "quant": "INT4",
+      "role": "asr",
+      "curated": true,
+      "files": {
+        "INT4": {
+          "filename": "models/uz.tzf.gz",
+          "size": 34192838,
+          "sha256": "28593eb4d94907077162a508c3953913e25ee1ae7e1c49888812e86e4a955546"
+        }
+      }
+    },
     {
       "id": "navai-whisper-medium-uzbek",
       "name": "NavAI Medium",
@@ -119,6 +147,17 @@
     }
   ],
   "results": {
+    "tinyasr-uzbek": {
+      "accuracy": {
+        "uz": {
+          "error": 9.35
+        }
+      },
+      "performance": {
+        "accelerated": 14.6,
+        "cpu": 14.6
+      }
+    },
     "navai-whisper-medium-uzbek": {
       "accuracy": {
         "uz": {

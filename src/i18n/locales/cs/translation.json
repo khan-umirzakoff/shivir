@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Uzbecká abeceda",
+        "description": "Písmena, kterými se zapisují uzbecké přepisy. Funguje se všemi modely.",
+        "options": {
+          "official": "Oficiální",
+          "new": "Nová"
+        }
+      }
     },
     "models": {
       "title": "Modely",

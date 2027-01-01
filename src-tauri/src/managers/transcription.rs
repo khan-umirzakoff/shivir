@@ -1378,7 +1378,7 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
         language: run_plan.language,
         target_language: run_plan.target_language,
         vocabulary: vocabulary_for_model(info.supports_vocabulary, &settings.custom_words),
-        family: profile.as_ref().map(|p| p.run_extension()),
+        family: profile.as_ref().and_then(|p| p.run_extension()),
         timestamps: profile
             .as_ref()
             .map_or_else(Default::default, |p| p.timestamps),
@@ -1704,6 +1704,14 @@ fn post_process_transcription_text(
                 convert_chinese_script(&raw, variety, settings.chinese_script)
             }
             _ => raw,
+        };
+
+        // Before custom words too, so they match what the user reads and keep
+        // the spelling the user gave them.
+        let raw = if output_language.language() == Some("uz") {
+            crate::uzbek_text::to_alphabet(&raw, settings.uzbek_alphabet)
+        } else {
+            raw
         };
 
         let corrected = if !settings.custom_words.is_empty() && !custom_words_already_prompted {

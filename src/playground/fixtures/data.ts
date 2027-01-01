@@ -97,6 +97,7 @@ const model = (o: Partial<ModelInfo>): ModelInfo =>
   }) as ModelInfo;
 
 export const MODELS: ModelInfo[] = [
+  model({ id: "tinyasr-uzbek", name: "TinyASR", accuracy_score: 0.9 }),
   model({
     id: "navai-whisper-medium-uzbek",
     name: "NavAI Medium",

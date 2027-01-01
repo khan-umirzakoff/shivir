@@ -45,6 +45,7 @@ const MIRRORS: &[&str] = &["https://blob.handy.computer"];
 /// `(id, rank, recommended)`: rank is the editorial sort position (lower =
 /// higher); recommended is the small badged onboarding subset.
 const HANDY_RANKING: &[(&str, u32, bool)] = &[
+    ("tinyasr-uzbek", 0, true),
     ("navai-whisper-medium-uzbek", 1, true),
     ("kotib-uzbek-stt-v1", 2, true),
     ("zehnova-uzbek-stt", 3, true),
@@ -167,12 +168,13 @@ impl CatalogModel {
 
     /// Handy uses a flat models directory for mirror downloads, so only
     /// transcription models with root-level default files can be offered.
+    /// Ours skip the mirror, so they may sit in a repository's subfolder.
     /// Must match `offered_models` in `scripts/mirror_models.py`.
     fn is_offered(&self) -> bool {
         self.role == "asr"
             && self
                 .default_file()
-                .is_some_and(|file| !file.filename.contains('/'))
+                .is_some_and(|file| self.shivir || !file.filename.contains('/'))
     }
 
     /// Files ordered largest first, so the list reads F32 → Q4 like the HF repo.
@@ -710,6 +712,7 @@ mod tests {
         // Handy's are never offered for download; ours are once uploaded.
         assert!(listed_only_on_disk("handy-computer/whisper-medium-gguf"));
         for id in [
+            "tinyasr-uzbek",
             "rubaistt-v2-medium",
             "kotib-uzbek-stt-v1",
             "navai-whisper-medium-uzbek",
@@ -720,7 +723,11 @@ mod tests {
             assert_eq!(listed_only_on_disk(&m.repository), m.unpublished, "{id}");
             assert!(ROOT.results.contains_key(id), "{id}: no results entry");
         }
-        // Uzbek leads the list.
+        // Uzbek leads the list, TinyASR first.
+        assert_eq!(
+            rank_of("TelegramMessenger/TinyASR/models/uz.tzf.gz"),
+            CATALOG.iter().map(|d| rank_of(&d.id)).min().unwrap()
+        );
         assert!(
             rank_of(&desc.id)
                 < rank_of("handy-computer/whisper-medium-gguf/whisper-medium-Q8_0.gguf")

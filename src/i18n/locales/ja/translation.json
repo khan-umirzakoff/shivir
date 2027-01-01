@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "ウズベク語のアルファベット",
+        "description": "ウズベク語の文字起こしに使う文字です。すべてのモデルで有効です。",
+        "options": {
+          "official": "公式",
+          "new": "新"
+        }
+      }
     },
     "models": {
       "title": "モデル",

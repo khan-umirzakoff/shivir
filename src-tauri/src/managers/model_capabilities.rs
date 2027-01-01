@@ -49,6 +49,8 @@ pub const KNOWN_ARCHES: &[&str] = &[
     "medasr",
     "moss",
     "sortformer",
+    // Not transcribe-cpp: the worker's second engine (engine_supervisor/tiny.rs).
+    "tinyasr",
 ];
 
 // GGUF metadata keys transcribe-cpp writes for ASR models.

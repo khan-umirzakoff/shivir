@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Usbekisches Alphabet",
+        "description": "Die Buchstaben, in denen usbekische Transkriptionen geschrieben werden. Gilt für alle Modelle.",
+        "options": {
+          "official": "Offiziell",
+          "new": "Neu"
+        }
+      }
     },
     "models": {
       "title": "Modelle",

@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Alfabet Uzbek",
+        "description": "Huruf yang dipakai untuk menulis transkripsi bahasa Uzbek. Berlaku untuk semua model.",
+        "options": {
+          "official": "Resmi",
+          "new": "Baru"
+        }
+      }
     },
     "models": {
       "title": "Model",

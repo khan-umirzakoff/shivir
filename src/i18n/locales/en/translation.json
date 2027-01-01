@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Uzbek Alphabet",
+        "description": "The letters Uzbek transcriptions are written in. Works with every model.",
+        "options": {
+          "official": "Official",
+          "new": "New"
+        }
+      }
     },
     "models": {
       "title": "Models",

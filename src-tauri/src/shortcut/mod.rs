@@ -25,7 +25,7 @@ use crate::settings::APPLE_INTELLIGENCE_DEFAULT_MODEL_ID;
 use crate::settings::{
     self, get_settings, AutoSubmitKey, ChineseScript, ClipboardHandling, KeyboardImplementation,
     LLMPrompt, LanguageDetectionMode, OverlayPosition, OverlayStyle, PasteMethod,
-    ShortcutActivation, ShortcutBinding, SoundTheme, Theme, TypingTool, VadBackend,
+    ShortcutActivation, ShortcutBinding, SoundTheme, Theme, TypingTool, UzbekAlphabet, VadBackend,
     APPLE_INTELLIGENCE_PROVIDER_ID,
 };
 use crate::tray;
@@ -1480,6 +1480,18 @@ pub fn change_filler_word_removal_enabled_setting(
 pub fn change_chinese_script_setting(app: AppHandle, script: ChineseScript) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.chinese_script = script;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_uzbek_alphabet_setting(
+    app: AppHandle,
+    alphabet: UzbekAlphabet,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.uzbek_alphabet = alphabet;
     settings::write_settings(&app, settings);
     Ok(())
 }

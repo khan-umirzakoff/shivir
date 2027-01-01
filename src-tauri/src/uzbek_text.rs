@@ -5,6 +5,8 @@
 //!    a row stays once ("oʻzbekiston respublikasi" ×15 → once);
 //! 2. unify apostrophes: ʻ (U+02BB) after o/g, ʼ (U+02BC) elsewhere.
 
+use crate::settings::UzbekAlphabet;
+
 const PHRASE_MAX_WORDS: usize = 6;
 const MIN_REPEATS: usize = 4;
 /// The apostrophe forms Whisper mixes.
@@ -15,6 +17,68 @@ const APOSTROPHES: [char; 7] = [
 /// Both rules, loops first (as Kotib's `matnniTayyorla`).
 pub fn clean(text: &str) -> String {
     unify_apostrophes(&collapse_phrase_loops(text))
+}
+
+/// Writes Uzbek Latin text in the chosen alphabet, whichever one the model used:
+/// the official `sh ch oʻ gʻ` or the new `ş ç ö ğ`.
+/// shortcut: by letters alone, so the new alphabet also rewrites English words
+/// ("Photoshop" -> "Photoşop") from models that write `sh`.
+pub fn to_alphabet(text: &str, alphabet: UzbekAlphabet) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len() + text.len() / 8);
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let next = chars.get(i + 1).copied();
+        i += 1;
+        match alphabet {
+            UzbekAlphabet::Official => {
+                let (letter, second) = match c {
+                    'ş' => ('s', 'h'),
+                    'Ş' => ('S', 'h'),
+                    'ç' => ('c', 'h'),
+                    'Ç' => ('C', 'h'),
+                    'ö' => ('o', '\u{02BB}'),
+                    'Ö' => ('O', '\u{02BB}'),
+                    'ğ' => ('g', '\u{02BB}'),
+                    'Ğ' => ('G', '\u{02BB}'),
+                    _ => {
+                        out.push(c);
+                        continue;
+                    }
+                };
+                // "ŞAHAR" -> "SHAHAR", "Şahar" -> "Shahar", "TOŞ" -> "TOSH".
+                let previous = i.checked_sub(2).map(|p| chars[p]);
+                let in_capitals = c.is_uppercase()
+                    && match next.filter(|n| n.is_alphabetic()) {
+                        Some(next) => next.is_uppercase(),
+                        None => previous.is_some_and(char::is_uppercase),
+                    };
+                out.push(letter);
+                out.push(if in_capitals {
+                    second.to_ascii_uppercase()
+                } else {
+                    second
+                });
+            }
+            UzbekAlphabet::New => {
+                let joined = match (c, next) {
+                    ('s', Some('h')) => Some('ş'),
+                    ('S', Some('h' | 'H')) => Some('Ş'),
+                    ('c', Some('h')) => Some('ç'),
+                    ('C', Some('h' | 'H')) => Some('Ç'),
+                    ('o', Some(a)) if APOSTROPHES.contains(&a) => Some('ö'),
+                    ('O', Some(a)) if APOSTROPHES.contains(&a) => Some('Ö'),
+                    ('g', Some(a)) if APOSTROPHES.contains(&a) => Some('ğ'),
+                    ('G', Some(a)) if APOSTROPHES.contains(&a) => Some('Ğ'),
+                    _ => None,
+                };
+                i += usize::from(joined.is_some());
+                out.push(joined.unwrap_or(c));
+            }
+        }
+    }
+    out
 }
 
 /// Words are split on ASCII spaces and compared exactly. Text without a loop
@@ -74,6 +138,25 @@ fn unify_apostrophes(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn writes_either_alphabet() {
+        for (official, new) in [
+            ("tushunarli, eshitib turibman", "tuşunarli, eşitib turibman"),
+            ("Zoʻr yechim, gʻoya", "Zör yeçim, ğoya"),
+            ("SHAHAR Shahar TOSH", "ŞAHAR Şahar TOŞ"),
+            ("Oʻzbekiston CHOʻL", "Özbekiston ÇÖL"),
+            ("maʼno, sahro, acc", "maʼno, sahro, acc"),
+        ] {
+            assert_eq!(to_alphabet(new, UzbekAlphabet::Official), official);
+            assert_eq!(to_alphabet(official, UzbekAlphabet::New), new);
+            // Text already in the chosen alphabet stays as it is.
+            assert_eq!(to_alphabet(official, UzbekAlphabet::Official), official);
+            assert_eq!(to_alphabet(new, UzbekAlphabet::New), new);
+        }
+        // Every apostrophe Whisper mixes.
+        assert_eq!(to_alphabet("o'g`il", UzbekAlphabet::New), "öğil");
+    }
 
     #[test]
     fn collapses_loops_like_kotib() {

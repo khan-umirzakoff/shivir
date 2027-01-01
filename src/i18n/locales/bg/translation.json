@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Узбекска азбука",
+        "description": "Буквите, с които се изписват узбекските транскрипции. Работи с всички модели.",
+        "options": {
+          "official": "Официална",
+          "new": "Нова"
+        }
+      }
     },
     "models": {
       "title": "Модели",

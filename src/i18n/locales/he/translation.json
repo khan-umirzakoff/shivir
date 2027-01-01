@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "האלפבית האוזבקי",
+        "description": "האותיות שבהן נכתבים תמלולים באוזבקית. פועל עם כל המודלים.",
+        "options": {
+          "official": "רשמי",
+          "new": "חדש"
+        }
+      }
     },
     "models": {
       "title": "מודלים",

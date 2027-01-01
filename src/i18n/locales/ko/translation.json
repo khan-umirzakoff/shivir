@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "우즈베크어 알파벳",
+        "description": "우즈베크어 전사에 사용할 문자입니다. 모든 모델에 적용됩니다.",
+        "options": {
+          "official": "공식",
+          "new": "신규"
+        }
+      }
     },
     "models": {
       "title": "모델",

@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Alphabet ouzbek",
+        "description": "Les lettres utilisées pour écrire les transcriptions en ouzbek. Fonctionne avec tous les modèles.",
+        "options": {
+          "official": "Officiel",
+          "new": "Nouveau"
+        }
+      }
     },
     "models": {
       "title": "Modèles",

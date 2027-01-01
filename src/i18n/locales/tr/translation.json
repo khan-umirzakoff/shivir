@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Özbek alfabesi",
+        "description": "Özbekçe metinlerin hangi harflerle yazılacağı. Tüm modellerle çalışır.",
+        "options": {
+          "official": "Resmî",
+          "new": "Yeni"
+        }
+      }
     },
     "models": {
       "title": "Modeller",

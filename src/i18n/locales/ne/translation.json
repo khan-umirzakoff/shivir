@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "उज्बेक वर्णमाला",
+        "description": "उज्बेक ट्रान्सक्रिप्सन कुन अक्षरमा लेखिने। सबै मोडेलमा काम गर्छ।",
+        "options": {
+          "official": "आधिकारिक",
+          "new": "नयाँ"
+        }
+      }
     },
     "models": {
       "title": "मोडेलहरू",

@@ -192,6 +192,17 @@ pub enum ClipboardHandling {
     CopyToClipboard,
 }
 
+/// The Latin alphabet Uzbek output is written in, whichever one the model uses.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum UzbekAlphabet {
+    /// sh ch oʻ gʻ
+    #[default]
+    Official,
+    /// ş ç ö ğ
+    New,
+}
+
 /// Script applied to Mandarin and Cantonese output. Traditional carries its region
 /// (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
@@ -538,6 +549,8 @@ pub struct AppSettings {
     /// in `apply_settings_migrations`.
     #[serde(default)]
     pub chinese_script: ChineseScript,
+    #[serde(default)]
+    pub uzbek_alphabet: UzbekAlphabet,
     #[serde(default)]
     pub transcribe_accelerator: TranscribeAcceleratorSetting,
     /// Stable transcribe.cpp device selector. This is derived from the backend's
@@ -1067,6 +1080,7 @@ pub fn get_default_settings() -> AppSettings {
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
         custom_filler_words: None,
         chinese_script: default_chinese_script(),
+        uzbek_alphabet: UzbekAlphabet::default(),
         transcribe_accelerator: TranscribeAcceleratorSetting::default(),
         transcribe_gpu_device: default_transcribe_gpu_device(),
         extra_recording_buffer_ms: 0,

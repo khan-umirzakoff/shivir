@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Узбецька абетка",
+        "description": "Якими літерами писати узбецький текст. Працює з усіма моделями.",
+        "options": {
+          "official": "Чинна",
+          "new": "Нова"
+        }
+      }
     },
     "models": {
       "title": "Моделі",

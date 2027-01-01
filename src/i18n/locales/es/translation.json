@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Alfabeto uzbeko",
+        "description": "Las letras con las que se escriben las transcripciones en uzbeko. Funciona con todos los modelos.",
+        "options": {
+          "official": "Oficial",
+          "new": "Nuevo"
+        }
+      }
     },
     "models": {
       "title": "Modelos",

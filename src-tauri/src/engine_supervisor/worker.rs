@@ -1,4 +1,4 @@
-//! The worker process: the only place transcribe.cpp native code runs. Owns
+//! The worker process: the only place the speech engines run. Owns
 //! the model, session and stream, and serves [`Request`]s until the parent
 //! closes its stdin.
 //!
@@ -8,6 +8,7 @@
 use super::protocol::{
     read_message, write_message, DeviceInfo, DeviceSelector, LoadedInfo, Request, Response,
 };
+use super::tiny;
 use super::{CPU_ONLY_FLAG, LOG_LEVEL_ENV};
 use log::{debug, error, warn, LevelFilter, Log, Metadata, Record};
 use std::fs::File;
@@ -22,6 +23,12 @@ use transcribe_cpp::{
 /// Prefix on worker log lines so the parent can tell them apart from raw
 /// native output (e.g. a `GGML_ASSERT` message right before an abort).
 pub(super) const LOG_LINE_PREFIX: &str = "\u{1}";
+
+/// The loaded model, in the engine its file is for.
+enum Engine {
+    Cpp(Session),
+    Tiny(tinyasr::Models),
+}
 
 /// A request as handed from the stdin reader to the main loop.
 struct Incoming {
@@ -79,7 +86,7 @@ pub fn run() -> i32 {
     );
 
     let mut output = protocol_out;
-    let mut session: Option<(Session, LoadedInfo)> = None;
+    let mut session: Option<(Engine, LoadedInfo)> = None;
 
     while let Ok(Incoming { request, pcm }) = requests.recv() {
         let finished_run = matches!(request, Request::Run { .. });
@@ -113,17 +120,26 @@ pub fn run() -> i32 {
                 }
             }
             Request::Run { options } => match session.as_mut() {
-                Some((session, info)) => {
+                Some((engine, info)) => {
                     inject_fault("run", info.on_gpu);
-                    match session.run(&pcm, &options) {
+                    let result = match engine {
+                        Engine::Cpp(session) => {
+                            session.run(&pcm, &options).map_err(|e| e.to_string())
+                        }
+                        Engine::Tiny(models) => tiny::run(models, &pcm),
+                    };
+                    match result {
                         Ok(transcript) => Response::Transcript(transcript),
-                        Err(e) => Response::Error(e.to_string()),
+                        Err(e) => Response::Error(e),
                     }
                 }
                 None => not_loaded(),
             },
             Request::StreamBegin { run, stream } => match session.as_mut() {
-                Some((session, info)) => match session.stream(&run, &stream) {
+                Some((Engine::Tiny(_), _)) => {
+                    Response::Error("this model does not stream".to_string())
+                }
+                Some((Engine::Cpp(session), info)) => match session.stream(&run, &stream) {
                     Ok(stream) => {
                         if write_message(&mut output, &Response::Ok, None).is_err() {
                             return 1;
@@ -256,7 +272,11 @@ fn load(
     path: &Path,
     backend: Backend,
     selector: DeviceSelector,
-) -> Result<(Session, LoadedInfo), String> {
+) -> Result<(Engine, LoadedInfo), String> {
+    if tiny::handles(path) {
+        let (models, info) = tiny::load(path)?;
+        return Ok((Engine::Tiny(models), info));
+    }
     let device = match selector {
         DeviceSelector::Auto => None,
         DeviceSelector::Key(key) => {
@@ -316,7 +336,7 @@ fn load(
         supports_long_form: model.supports(Feature::LongForm),
         supports_vocabulary: model.supports(Feature::Vocabulary),
     };
-    Ok((session, info))
+    Ok((Engine::Cpp(session), info))
 }
 
 /// Debug-build fault injection for exercising crash/hang recovery:

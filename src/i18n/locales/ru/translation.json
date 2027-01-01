@@ -396,7 +396,15 @@
         }
       },
       "shortcutsTitle": "Shortcuts",
-      "appearanceTitle": "Appearance"
+      "appearanceTitle": "Appearance",
+      "uzbekAlphabet": {
+        "title": "Узбекский алфавит",
+        "description": "Какими буквами писать узбекский текст. Работает со всеми моделями.",
+        "options": {
+          "official": "Действующий",
+          "new": "Новый"
+        }
+      }
     },
     "models": {
       "title": "Модели",

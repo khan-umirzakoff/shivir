@@ -14,6 +14,7 @@ import { MuteWhileRecording } from "../MuteWhileRecording";
 import { ModelSettingsCard } from "./ModelSettingsCard";
 import { PreferredLanguages } from "../PreferredLanguages";
 import { ChineseScriptSetting } from "../ChineseScript";
+import { UzbekAlphabetSetting } from "../UzbekAlphabet";
 import { isChinese } from "@/lib/utils/languageSuggestions";
 import { ThemeSelector } from "../ThemeSelector";
 import { AppLanguageSelector } from "../AppLanguageSelector";
@@ -26,6 +27,9 @@ export const GeneralSettings: React.FC = () => {
   const speaksChinese =
     (getSetting("spoken_languages") ?? []).some(isChinese) ||
     (getSetting("chinese_script") ?? "as_transcribed") !== "as_transcribed";
+  const speaksUzbek =
+    (getSetting("spoken_languages") ?? []).includes("uz") ||
+    (getSetting("uzbek_alphabet") ?? "official") !== "official";
   return (
     <div className="w-full space-y-8">
       <SettingsGroup title={t("settings.general.shortcutsTitle")}>
@@ -36,6 +40,9 @@ export const GeneralSettings: React.FC = () => {
       </SettingsGroup>
       <SettingsGroup title={t("settings.languages.title")}>
         <PreferredLanguages descriptionMode="tooltip" grouped={true} />
+        {speaksUzbek && (
+          <UzbekAlphabetSetting descriptionMode="tooltip" grouped={true} />
+        )}
         {speaksChinese && (
           <ChineseScriptSetting descriptionMode="tooltip" grouped={true} />
         )}
